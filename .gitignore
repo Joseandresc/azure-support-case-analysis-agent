@@ -1,0 +1,23 @@
+# Customer case material, generated reports, and local authentication/configuration.
+/data/
+/reports/
+/.test-output/
+/.venv-report/
+__pycache__/
+# Defense in depth: case-derived artifacts saved anywhere else.
+*.pptx
+*.docx
+*.xlsx
+*.csv
+insights*.json
+report-metrics*.json
+manifest.json
+index.json
+ticket.json
+communications.json
+_digest.txt
+.env
+.env.*
+*.log
+*.token
+*.key
