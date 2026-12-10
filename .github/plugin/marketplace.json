@@ -1,0 +1,21 @@
+{
+  "name": "azure-case-analysis",
+  "owner": {
+    "name": "Joseandresc",
+    "url": "https://github.com/Joseandresc"
+  },
+  "metadata": {
+    "description": "Azure support case analysis and reporting for GitHub Copilot.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "azure-support-case-analysis",
+      "source": "./",
+      "description": "Read-only Azure support case analysis for any signed-in account: collect tickets via the public Support API, analyze resolutions and recurring issues, and build PowerPoint reports.",
+      "version": "1.0.0",
+      "repository": "https://github.com/Joseandresc/azure-support-case-analysis-agent",
+      "keywords": ["azure", "support", "case-analysis", "powerpoint"]
+    }
+  ]
+}

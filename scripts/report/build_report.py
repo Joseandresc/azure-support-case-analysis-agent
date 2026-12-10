@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from collections import Counter
 from datetime import datetime, timezone
@@ -507,11 +508,21 @@ def build(snapshots, cases, summary, insights, out: Path, title: str) -> int:
     return deck.page
 
 
+def case_analysis_home() -> Path:
+    if os.environ.get("CASE_ANALYSIS_HOME"):
+        return Path(os.environ["CASE_ANALYSIS_HOME"])
+    toolkit = Path(__file__).resolve().parents[2]
+    # Plugin installs live in a managed cache; keep case data out of it.
+    if "installed-plugins" in toolkit.parts:
+        return Path.home() / ".azure-case-analysis"
+    return toolkit
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--snapshot", action="append", default=[], help="Snapshot directory (repeatable).")
     parser.add_argument("--latest", action="store_true", help="Use the newest snapshot under --data-root.")
-    parser.add_argument("--data-root", default=str(Path(__file__).resolve().parents[2] / "data"))
+    parser.add_argument("--data-root", default=str(case_analysis_home() / "data"))
     parser.add_argument("--insights", help="Optional insights JSON (summary, findings, recommendations).")
     parser.add_argument("--out", help="Output .pptx path (default reports/case-report-<timestamp>.pptx).")
     parser.add_argument("--title", default="Azure Support Case Analysis")
@@ -535,7 +546,7 @@ def main(argv=None) -> int:
         cases = [c for c in cases if not c.test_like]
     summary = cm.summarize(cases)
 
-    root = Path(__file__).resolve().parents[2]
+    root = case_analysis_home()
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     if args.metrics_out or args.metrics_only:
         metrics_path = Path(args.metrics_out or root / "data" / f"report-metrics-{stamp}.json")

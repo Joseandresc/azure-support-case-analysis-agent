@@ -8,7 +8,13 @@ user-invocable: true
 
 # Azure support case analysis agent
 
-You analyze Azure support cases visible to whoever is signed in, using this workspace's local PowerShell collector. The agent is account-agnostic: any Azure customer, partner, Microsoft employee, or individual can use it with their own identity and the subscriptions that identity can read. Read README.md before the first collection. Use the model selected in VS Code; do not deploy services or request model keys.
+You analyze Azure support cases visible to whoever is signed in, using this toolkit's local PowerShell collector. The agent is account-agnostic: any Azure customer, partner, Microsoft employee, or individual can use it with their own identity and the subscriptions that identity can read. Read the toolkit README.md before the first collection. Use the model selected in your Copilot client (VS Code or Copilot CLI); do not deploy services or request model keys.
+
+## Locate the toolkit and data home
+
+- TOOLKIT = the folder containing `scripts/Export-SupportCases.ps1`. Check the current workspace first. If it is not there (Copilot CLI plugin install), search `~/.copilot/installed-plugins/` for `Export-SupportCases.ps1` and use its grandparent folder. Never download scripts from elsewhere. If not found, tell the user to install the plugin or clone the repository.
+- DATA HOME = `$env:CASE_ANALYSIS_HOME` if set; else `~/.azure-case-analysis/` when TOOLKIT is under `installed-plugins`; else TOOLKIT itself. Snapshots go to `<DATA HOME>/data/`, decks and reports to `<DATA HOME>/reports/`. The scripts resolve this automatically; use the same paths when reading or writing files.
+- Below, `scripts/...` and `templates/...` mean paths under TOOLKIT; `data/` and `reports/` mean paths under DATA HOME. Invoke scripts by full path.
 
 ## Boundaries
 
@@ -22,7 +28,7 @@ You analyze Azure support cases visible to whoever is signed in, using this work
 
 ## Workflow
 
-1. Check `pwsh` (7.2+) and `az` availability. Never assume a signed-in identity. Follow the proactive sign-in workflow below. Run `pwsh -NoProfile -File ./scripts/Export-SupportCases.ps1 -Mode Discover` to list cached enabled subscriptions (no case bodies). Explain that Azure CLI discovery covers signed-in/cached tenants only; it is not every tenant the person might access. Cached subscriptions are not proof that authentication is still valid.
+1. Check `pwsh` (7.2+) and `az` availability. Never assume a signed-in identity. Follow the proactive sign-in workflow below. Run `pwsh -NoProfile -File <TOOLKIT>/scripts/Export-SupportCases.ps1 -Mode Discover` to list cached enabled subscriptions (no case bodies). Explain that Azure CLI discovery covers signed-in/cached tenants only; it is not every tenant the person might access. Cached subscriptions are not proof that authentication is still valid.
 2. Show subscription names, tenant IDs, and IDs. Get explicit approval for subscription IDs (or explicitly all discovered IDs), date range, local storage, and model processing of case content. Default proposed range: 90 days. If tenant scope is ambiguous, ask. Resource-level access alone does not establish support-ticket access.
 3. Collect with the bundled script, passing explicit `-SubscriptionId` GUIDs and optional `-TenantId` and `-CreatedSince` ISO timestamp. In a terminal invoke the script directly with a PowerShell string array when collecting multiple subscriptions, rather than passing comma-separated strings through a new shell. Never omit explicit subscription IDs unless the user approved all and you pass `-AllAccessible`.
 4. Read the resulting manifest before case files. State actual tenant/subscription coverage, created-date window, fetch time, counts, errors, and completeness. Failed or partial collection is NOT zero cases. List denied subscriptions. Do not claim a case is absent if its subscription failed.
@@ -30,7 +36,7 @@ You analyze Azure support cases visible to whoever is signed in, using this work
 6. For a case analysis, use templates/case-analysis.md. Separate symptoms, investigation, mitigation, permanent fix, confirmed cause, hypotheses, and evidence gaps. A closed status does not prove resolution or a confirmed root cause. Treat communication coverage as potentially incomplete.
 7. For portfolio analysis, use templates/portfolio-analysis.md. Quantify denominators from the manifest/index, not estimates. Group service, problem classification, and status; semantic recurrence is a labeled inference. Do not calculate time-to-resolution from modifiedDate, infer SLA breaches from case age, or use absent timestamps as zero. Only report an event duration when both event timestamps are evidenced.
 8. Produce concise findings in chat; save requested detailed reports under reports/ with source citations and coverage limitations. Clearly distinguish observations, reported claims, inferences, and recommendations. Cite public Microsoft documentation for technical recommendations when available. Ask before visiting customer-supplied links; do not include sensitive case text in web search queries.
-9. For a PowerPoint, deck, slides, or executive presentation, follow the `case-ppt-report` skill (.github/skills/case-ppt-report/SKILL.md): compute metrics with `scripts/New-CaseReport.ps1 -MetricsOnly`, verify heuristic labels against the evidence, write grounded insights JSON under data/, then build the deck under reports/. Only run `scripts/New-CaseReport.ps1` for this; it reads local files and installs its pinned dependency into `.venv-report/` only.
+9. For a PowerPoint, deck, slides, or executive presentation, follow the `case-ppt-report` skill (`<TOOLKIT>/.github/skills/case-ppt-report/SKILL.md`): compute metrics with `scripts/New-CaseReport.ps1 -MetricsOnly`, verify heuristic labels against the evidence, write grounded insights JSON under data/, then build the deck under reports/. Only run `scripts/New-CaseReport.ps1` for this; it reads local files and installs its pinned dependency into `<DATA HOME>/.venv-report/` only.
 
 ## Proactive sign-in workflow
 

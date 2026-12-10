@@ -1,0 +1,14 @@
+{
+  "name": "azure-support-case-analysis",
+  "description": "Read-only Azure support case analysis for any signed-in account: collect tickets and Web communications via the public Support API, analyze resolutions and recurring issues, and build PowerPoint reports.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Joseandresc",
+    "url": "https://github.com/Joseandresc"
+  },
+  "homepage": "https://github.com/Joseandresc/azure-support-case-analysis-agent",
+  "repository": "https://github.com/Joseandresc/azure-support-case-analysis-agent",
+  "keywords": ["azure", "support", "case-analysis", "resolution", "powerpoint"],
+  "agents": ".github/agents/",
+  "skills": ".github/skills/"
+}

@@ -1,6 +1,32 @@
-# Local Azure Case Analysis Agent
+# Azure Support Case Analysis Agent
 
-A workspace-local **VS Code Copilot custom agent** with a PowerShell/Azure CLI collector. It analyzes the Azure support cases visible to whoever signs in and their resolutions, without deploying infrastructure or writing to Azure. It is account-agnostic: customers, partners, Microsoft employees, or anyone with an Azure account can use it with their own identity.
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install-0098FF?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode%3A%2F%2Fvscode.git%2Fclone%3Furl%3Dhttps%253A%252F%252Fgithub.com%252FJoseandresc%252Fazure-support-case-analysis-agent.git)
+[![Install in VS Code Insiders](https://img.shields.io/badge/VS_Code_Insiders-Install-24bfa5?style=for-the-badge&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode-insiders%3A%2F%2Fvscode.git%2Fclone%3Furl%3Dhttps%253A%252F%252Fgithub.com%252FJoseandresc%252Fazure-support-case-analysis-agent.git)
+[![Install in Copilot CLI](https://img.shields.io/badge/Copilot_CLI-Install-000000?style=for-the-badge&logo=githubcopilot&logoColor=white)](#install-in-github-copilot-cli)
+
+A **GitHub Copilot custom agent** with a PowerShell/Azure CLI collector and a PowerPoint report skill. It analyzes the Azure support cases visible to whoever signs in and their resolutions, without deploying infrastructure or writing to Azure. It is account-agnostic: customers, partners, Microsoft employees, or anyone with an Azure account can use it with their own identity.
+
+## Install
+
+### Install in VS Code
+
+Click **Install in VS Code** above. VS Code clones this repository (choose a folder, then open it). The agent, skill, and prompts are workspace customizations in `.github/`, so they load as soon as the folder is open. The whole repository is needed because the agent runs the bundled scripts.
+
+Manual alternative: `git clone https://github.com/Joseandresc/azure-support-case-analysis-agent.git` and open the folder in VS Code.
+
+### Install in GitHub Copilot CLI
+
+```shell
+copilot plugin marketplace add Joseandresc/azure-support-case-analysis-agent
+copilot plugin install azure-support-case-analysis@azure-case-analysis
+```
+
+Then start `copilot`, run `/agent`, and select **Case Analysis** (or `/skills list` to see `case-ppt-report`). Update later with `copilot plugin update azure-support-case-analysis`.
+
+With a plugin install, snapshots and reports are written to `~/.azure-case-analysis/` (override with the `CASE_ANALYSIS_HOME` environment variable), never inside the plugin cache.
+
+> [!WARNING]
+> Install from GitHub as shown above. Do not run `copilot plugin install ./` from a working folder that contains collected case data: a local-path install copies the entire folder, including ignored `data/` and `reports/`, into the plugin cache.
 
 ## Start in VS Code
 

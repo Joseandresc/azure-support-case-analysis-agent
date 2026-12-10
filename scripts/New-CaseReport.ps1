@@ -22,7 +22,9 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$root = Split-Path $PSScriptRoot -Parent
+$root = if ($env:CASE_ANALYSIS_HOME) { $env:CASE_ANALYSIS_HOME }
+        elseif ($PSScriptRoot -match '[\\/]installed-plugins[\\/]') { Join-Path ([Environment]::GetFolderPath('UserProfile')) '.azure-case-analysis' }
+        else { Split-Path $PSScriptRoot -Parent }
 $reportDir = Join-Path $PSScriptRoot 'report'
 $venv = Join-Path $root '.venv-report'
 $venvPython = if ($IsWindows) { Join-Path $venv 'Scripts/python.exe' } else { Join-Path $venv 'bin/python' }

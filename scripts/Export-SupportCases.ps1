@@ -13,11 +13,20 @@ param(
     [guid]$TenantId,
     [switch]$AllAccessible,
     [DateTimeOffset]$CreatedSince = [DateTimeOffset]::UtcNow.AddDays(-90),
-    [string]$OutputRoot = (Join-Path $PSScriptRoot '../data')
+    [string]$OutputRoot
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+function Get-CaseAnalysisHome {
+    if ($env:CASE_ANALYSIS_HOME) { return $env:CASE_ANALYSIS_HOME }
+    $toolkit = Split-Path $PSScriptRoot -Parent
+    # Plugin installs live in a managed cache; keep case data out of it.
+    if ($toolkit -match '[\\/]installed-plugins[\\/]') { return Join-Path ([Environment]::GetFolderPath('UserProfile')) '.azure-case-analysis' }
+    return $toolkit
+}
+if (-not $OutputRoot) { $OutputRoot = Join-Path (Get-CaseAnalysisHome) 'data' }
 
 function Get-AzureCliCommand {
     $az = Get-Command az -ErrorAction SilentlyContinue
@@ -119,7 +128,7 @@ function Invoke-CaseCollection {
         [guid]$TenantId,
         [switch]$AllAccessible,
         [DateTimeOffset]$CreatedSince = [DateTimeOffset]::UtcNow.AddDays(-90),
-        [string]$OutputRoot = (Join-Path $PSScriptRoot '../data')
+        [string]$OutputRoot = (Join-Path (Get-CaseAnalysisHome) 'data')
     )
     if ($AllAccessible -and $SubscriptionId) { throw 'Specify SubscriptionId OR AllAccessible, not both.' }
     if ($Mode -eq 'Collect' -and -not $SubscriptionId -and -not $AllAccessible) { throw 'Collection requires explicit SubscriptionId values or AllAccessible after scope approval.' }
